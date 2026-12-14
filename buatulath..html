@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tebak-Tebakan Rahasia 💐</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0b132b 0%, #1c2541 55%, #0f172a 100%);
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding: 32px 18px 70px;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(110px);
+      z-index: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    body::before {
+      background: #3a76ff;
+      top: -80px;
+      left: -80px;
+    }
+
+    body::after {
+      background: #ec4899;
+      bottom: -80px;
+      right: -80px;
+    }
+
+    .petal-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      font-size: 1.4rem;
+      opacity: 0.9;
+      animation: fallPetal linear forwards;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(-40px) rotate(0deg) translateX(0);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(50vh) rotate(180deg) translateX(25px);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(108vh) rotate(360deg) translateX(-20px);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(147, 197, 253, 0.18);
+      color: #ffffff;
+    }
+
+    .step-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f9a8d4;
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .game-card {
+      background: rgba(22, 41, 74, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.55rem, 4.5vw, 2.1rem);
+      color: #ffffff;
+      margin-bottom: 18px;
+      line-height: 1.25;
+    }
+
+    .riddle-box {
+      background: rgba(11, 19, 43, 0.65);
+      border: 1px solid rgba(147, 197, 253, 0.2);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .riddle-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .riddle-question {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.65;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(147, 197, 253, 0.16);
+      border-color: #93c5fd;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #f87171;
+      color: #fecaca;
+      animation: shake 0.35s ease;
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      min-height: 24px;
+      margin-top: 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: center;
+      color: #fda4af;
+    }
+
+    .reward-view {
+      display: none;
+      text-align: center;
+    }
+
+    .reward-view.active {
+      display: block;
+      animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .flower-stage {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 10px auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flower-glow {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.45) 0%, rgba(168, 85, 247, 0.18) 55%, transparent 75%);
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .flower-svg {
+      width: 185px;
+      height: 185px;
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .flower-petal {
+      transform-origin: 100px 100px;
+      transform: scale(0);
+      opacity: 0;
+      animation: bloomPetal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p1 { animation-delay: 0.10s; }
+    .p2 { animation-delay: 0.22s; }
+    .p3 { animation-delay: 0.34s; }
+    .p4 { animation-delay: 0.46s; }
+    .p5 { animation-delay: 0.58s; }
+    .p6 { animation-delay: 0.70s; }
+    .p7 { animation-delay: 0.82s; }
+    .p8 { animation-delay: 0.94s; }
+
+    .flower-center {
+      transform-origin: 100px 100px;
+      transform: scale(0);
+      opacity: 0;
+      animation: bloomCenter 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards;
+    }
+
+    .flower-stem {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: drawStem 1s ease-out 0.15s forwards;
+    }
+
+    @keyframes bloomPetal {
+      0% {
+        transform: scale(0) rotate(-18deg);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes bloomCenter {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes drawStem {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .reward-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.15rem);
+      color: #fbcfe8;
+      margin-bottom: 12px;
+    }
+
+    .reward-msg {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #bae6fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(147, 197, 253, 0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="petal-container" id="petalContainer"></div>
+
+  <div class="container">
+    <div class="top-bar">
+      <a href="index.html" class="back-link">← Kembali</a>
+      <span class="step-badge" id="stepBadge">Soal 1 dari 4</span>
+    </div>
+
+    <div class="game-card">
+      <!-- Area Tebak-Tebakan -->
+      <div id="quizView">
+        <h1>Tebak Dulu 🌸</h1>
+
+        <div class="riddle-box">
+          <span class="riddle-label" id="riddleCategory">TEBAK</span>
+          <div class="riddle-question" id="questionText">Memuat pertanyaan...</div>
+        </div>
+
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback" id="feedbackText"></div>
+      </div>
+
+      <!-- Area Kejutan Bunga Mekar -->
+      <div class="reward-view" id="rewardView">
+        <div class="flower-stage">
+          <div class="flower-glow"></div>
+          <svg class="flower-svg" viewBox="0 0 200 220">
+            <!-- Tangkai & Daun -->
+            <path class="flower-stem" d="M100 135 Q96 175 100 212" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse class="flower-petal p1" cx="76" cy="178" rx="18" ry="9" transform="rotate(-25 76 178)" fill="#22c55e"/>
+            <ellipse class="flower-petal p2" cx="124" cy="172" rx="18" ry="9" transform="rotate(25 124 172)" fill="#4ade80"/>
+
+            <!-- Kelopak Bunga -->
+            <ellipse class="flower-petal p1" cx="100" cy="56" rx="22" ry="36" fill="#f472b6"/>
+            <ellipse class="flower-petal p2" cx="132" cy="68" rx="22" ry="36" transform="rotate(45 132 68)" fill="#fb7185"/>
+            <ellipse class="flower-petal p3" cx="144" cy="100" rx="22" ry="36" transform="rotate(90 144 100)" fill="#f472b6"/>
+            <ellipse class="flower-petal p4" cx="132" cy="132" rx="22" ry="36" transform="rotate(135 132 132)" fill="#f9a8d4"/>
+            <ellipse class="flower-petal p5" cx="100" cy="144" rx="22" ry="36" transform="rotate(180 100 144)" fill="#f472b6"/>
+            <ellipse class="flower-petal p6" cx="68" cy="132" rx="22" ry="36" transform="rotate(225 68 132)" fill="#fb7185"/>
+            <ellipse class="flower-petal p7" cx="56" cy="100" rx="22" ry="36" transform="rotate(270 56 100)" fill="#f472b6"/>
+            <ellipse class="flower-petal p8" cx="68" cy="68" rx="22" ry="36" transform="rotate(315 68 68)" fill="#f9a8d4"/>
+
+            <!-- Bagian Tengah Bunga -->
+            <circle class="flower-center" cx="100" cy="100" r="22" fill="#facc15"/>
+            <circle class="flower-center" cx="100" cy="100" r="13" fill="#fde047"/>
+          </svg>
+        </div>
+
+        <h2 class="reward-title">Yeayy! DEDEEEE BERHACIL! 🌸</h2>
+        <p class="reward-msg">
+          Bunga ini mekar spesial buat AYANG, di ulang tahun ke-19. Jangan lupa screenshot atau rekam layarnya!!
+        </p>
+
+        <div class="btn-group">
+          <a href="https://wa.me/message/JLS5IQJGV5M6L1" class="action-btn btn-primary">💬 Kirim Ke Aku</a>
+          <button class="action-btn btn-secondary" onclick="restartGame()">Main Lagi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: "TEBAK 1",
+        question: "Apa yang paling bibub suka tapi gasuka?",
+        options: ["Bubur", "bakso", "ayam", "mie"],
+        answer: [0]
+      },
+      {
+        category: "TEBAK 2",
+        question: "Apa jus kesukaan bibu?",
+        options: ["mangga", "durian", "Kamu", "coklat"],
+        answer: [0]
+      },
+      {
+        category: "TEBAK 3",
+        question: "Bibub suka di goyangin sama apa?",
+        options: ["kasur", "gempa", "mimpi", "kamu"],
+        answer: [3]
+      },
+      {
+        category: "TEBAK 4",
+        question: "selain bungga yang mekar, apalgi yang bisa mekar?",
+        options: ["hati", "hati", "hati", "hati"],
+        answer: [0, 1, 2, 3]
+      }
+    ];
+
+    let currentIndex = 0;
+    let petalInterval = null;
+
+    const quizView = document.getElementById("quizView");
+    const rewardView = document.getElementById("rewardView");
+    const stepBadge = document.getElementById("stepBadge");
+    const riddleCategory = document.getElementById("riddleCategory");
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("optionsBox");
+    const feedbackText = document.getElementById("feedbackText");
+    const petalContainer = document.getElementById("petalContainer");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      stepBadge.textContent = `Soal ${currentIndex + 1} dari ${questions.length}`;
+      riddleCategory.textContent = q.category;
+      questionText.textContent = q.question;
+      feedbackText.textContent = "";
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(idx, btn, q);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIdx, btnElement, q) {
+      const allButtons = optionsBox.querySelectorAll(".option-btn");
+
+      if (q.answer.includes(selectedIdx)) {
+        allButtons.forEach(b => b.disabled = true);
+        btnElement.classList.add("correct");
+        feedbackText.style.color = "#86efac";
+        feedbackText.textContent = "Benar banget! Lanjut ke berikutnya...";
+
+        setTimeout(() => {
+          currentIndex++;
+          if (currentIndex < questions.length) {
+            renderQuestion();
+          } else {
+            showFlowerReward();
+          }
+        }, 700);
+      } else {
+        btnElement.classList.add("wrong");
+        feedbackText.style.color = "#fda4af";
+        feedbackText.textContent = "Kurang tepat nih, coba tebak lagi ya!";
+      }
+    }
+
+    function showFlowerReward() {
+      quizView.style.display = "none";
+      stepBadge.textContent = "Selesai 🌸";
+      rewardView.classList.add("active");
+      startFallingPetals();
+    }
+
+    function startFallingPetals() {
+      stopFallingPetals();
+      const icons = ["🌸", "🌺", "🌷", "✨", "💮"];
+
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => createPetal(icons), i * 160);
+      }
+
+      petalInterval = setInterval(() => {
+        createPetal(icons);
+      }, 450);
+    }
+
+    function createPetal(icons) {
+      const petal = document.createElement("div");
+      petal.className = "petal";
+      petal.textContent = icons[Math.floor(Math.random() * icons.length)];
+      petal.style.left = Math.random() * 100 + "vw";
+      petal.style.fontSize = (1.1 + Math.random() * 0.9) + "rem";
+      const duration = 3.5 + Math.random() * 2.5;
+      petal.style.animationDuration = duration + "s";
+
+      petalContainer.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, duration * 1000);
+    }
+
+    function stopFallingPetals() {
+      if (petalInterval) {
+        clearInterval(petalInterval);
+        petalInterval = null;
+      }
+      petalContainer.innerHTML = "";
+    }
+
+    function restartGame() {
+      currentIndex = 0;
+      stopFallingPetals();
+      rewardView.classList.remove("active");
+      quizView.style.display = "block";
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
